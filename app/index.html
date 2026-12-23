@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Pinch-zoom stays available (WCAG 1.4.4): the old maximum-scale=1 +
+         user-scalable=no existed only to mask iOS input-focus auto-zoom, which
+         is now prevented at the root — every text control renders ≥16px on
+         coarse pointers (see the pointer:coarse rule in index.css). The 3D
+         canvas scopes its own pinch gesture via touch-action on the canvas,
+         not by disabling page zoom for everyone. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0d0e10" />
+    <title>ink. — design your tattoo sleeve in 3D</title>
+    <meta
+      name="description"
+      content="Plan a tattoo sleeve end to end: generate flash art with AI, place it on a live 3D model of your own arm to scale, and break the work into sittings."
+    />
+
+    <!-- Open Graph: turns a shared link into a rich preview instead of a blank
+         unfurl. og:image is a real product shot of AI-generated flash art. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ink." />
+    <meta property="og:title" content="ink. — design your tattoo sleeve in 3D" />
+    <meta
+      property="og:description"
+      content="Generate tattoo flash with AI and see it wrapped on a live 3D model of your own arm, to scale — then plan it into sittings."
+    />
+    <!-- Absolute URL: OG/Twitter crawlers (Facebook, Slack, iMessage) don't
+         resolve relative og:image paths, so set your own domain here — a bare /og.png unfurls as no image. -->
+    <meta property="og:url" content="https://ink.example.com/" />
+    <meta property="og:image" content="https://ink.example.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AI-generated fine-line floral tattoo flash in the ink. studio" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ink. — design your tattoo sleeve in 3D" />
+    <meta
+      name="twitter:description"
+      content="Generate tattoo flash with AI and see it wrapped on a live 3D model of your own arm, to scale."
+    />
+    <meta name="twitter:image" content="https://ink.example.com/og.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

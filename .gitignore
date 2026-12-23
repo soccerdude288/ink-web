@@ -1,0 +1,36 @@
+.DS_Store
+*.log
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+.vercel/
+
+# Tests
+test-results/
+playwright-report/
+blob-report/
+
+# Model comparison: input photos and results
+.bakeoff/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p8
+*.p12
+
+# Editors and agents
+.idea/
+.vscode/
+AGENTS.md
+CLAUDE.md
+.claude/
+.agents/
+.scratch/
+.superpowers/
+.playwright-mcp/

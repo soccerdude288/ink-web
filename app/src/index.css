@@ -1,0 +1,323 @@
+@import url('https://rsms.me/inter/inter.css');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-0: #0d0e10;
+  --bg-1: #16181b;
+  --bg-2: #1d2024;
+  --bg-3: #262a2f;
+  --surface: #1a1c1f;
+  --border: #2a2e34;
+  --border-strong: #3a3f47;
+  --text-0: #f0f1f3;
+  --text-1: #b6bac1;
+  --text-2: #7d8189;
+  --text-3: #54585f;
+  --accent: #e7563a;
+  --accent-soft: rgba(231, 86, 58, 0.12);
+  --success: #4ea672;
+  --warning: #d4a24a;
+  --info: #6e8fd9;
+
+  color-scheme: dark;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  letter-spacing: -0.01em;
+
+  background: var(--bg-1);
+  color: var(--text-0);
+}
+
+@supports (font-variation-settings: normal) {
+  :root {
+    font-family: 'Inter var', ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+html, body, #root {
+  height: 100%;
+}
+/* Mobile browsers: 100% tracks the *largest* viewport, so the bottom nav can
+   hide behind Safari's collapsing toolbar. dvh tracks the visible viewport. */
+@supports (height: 100dvh) {
+  html, body, #root { height: 100dvh; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg-1);
+  color: var(--text-0);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.numeric { font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'tnum'; }
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.input {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text-0);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 120ms ease, background 120ms ease;
+  width: 100%;
+}
+.input:hover { border-color: var(--border-strong); }
+.input:focus { border-color: var(--accent); background: var(--bg-3); }
+.input[readonly] { color: var(--text-2); background: var(--bg-1); }
+
+/* Chat composers speak prose, not values — the mono the .input token carries
+   for numeric/config fields reads oversized and odd once the coarse-pointer
+   16px anti-zoom guard kicks in (seen on an iPhone: "the big placeholder
+   text looks weird"). Same specificity as .input, declared after it, so the
+   prose font wins; the 16px guard still applies on touch. */
+.input-chat {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+@supports (font-variation-settings: normal) {
+  .input-chat { font-family: 'Inter var', ui-sans-serif, system-ui, sans-serif; }
+}
+
+/* iOS Safari auto-zooms the page whenever a focused form control has a
+   font-size below 16px — and with our fixed/dvh layout the page gets STUCK
+   zoomed-in. This rule is the ONLY thing preventing that (the viewport meta
+   no longer pins scale — user-scalable=no was a WCAG 1.4.4 violation), so it
+   must actually WIN the cascade:
+
+   The old bare `input, textarea, select` selector was specificity (0,0,1) and
+   silently LOST to `.input` (13px) and every Tailwind font-size utility
+   (`text-xs`, `text-[12px]`, `text-sm` — all (0,1,0)) used on form controls.
+   `:is(input, textarea, select):not([type=…])` carries the :not() arguments'
+   attribute-selector specificity → (0,1,1), which beats every single-class
+   font-size rule in the app without !important. If you add a form control
+   styled by a TWO-class font-size selector, this guard breaks — don't.
+
+   Excluded types are the non-text controls that never show a caret (no iOS
+   focus-zoom) and whose rendering we don't want inflated. type="number" and
+   untyped/text/search inputs DO zoom, so they stay covered.
+   Pointer:coarse keeps desktop typography untouched. */
+@media (pointer: coarse) {
+  :is(input, textarea, select):not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='file'],
+    [type='color'],
+    [type='button'],
+    [type='submit'],
+    [type='reset'],
+    [type='image'],
+    [type='hidden']
+  ) {
+    font-size: 16px;
+  }
+}
+
+/* Page pinch-zoom is allowed again (the viewport meta no longer sets
+   user-scalable=no — WCAG 1.4.4), but a two-finger gesture that STARTS on a
+   3D canvas is the app's piece-resize pinch (Arm3D), not a browser zoom.
+   touch-action must live on the <canvas> element itself: iOS Safari ignores
+   an ancestor's touch-action (see the same finding in Studio/Inspector.tsx).
+   The only <canvas> elements in the app are the R3F 3D surfaces, so the bare
+   element selector is intentionally global. */
+canvas {
+  touch-action: none;
+}
+
+/* .btn lives in @layer components ON PURPOSE. As plain (unlayered) CSS it sat
+   AFTER the @tailwind utilities output, so every same-specificity utility on a
+   .btn element silently LOST the cascade — `h-12` on the spec card's generate
+   CTA still rendered 32px, and every future h- / text- utility on a .btn
+   would fail the same way. The layer hoists these rules to the @tailwind components
+   position (before utilities), so utilities win by order — which also means
+   the h-7/h-8/h-9/h-10/h-11 already written on .btn elements now actually
+   apply. Height without a utility is unchanged (32px). The coarse-pointer
+   ::after hit-area below stays unlayered and keeps its 44px minimum
+   regardless of visual height. */
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 12px; border-radius: 6px;
+    font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-0);
+    transition: background 120ms ease, border-color 120ms ease;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--bg-3); border-color: var(--border-strong); }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { filter: brightness(1.06); background: var(--accent); border-color: var(--accent); }
+}
+
+.pill-group {
+  display: inline-flex; padding: 2px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+.pill-group button {
+  height: 26px; padding: 0 12px; border-radius: 9999px;
+  font-size: 12px; color: var(--text-1);
+  background: transparent; border: 0;
+  cursor: pointer;
+}
+/* Selected-pill treatment keys off BOTH toggle conventions: aria-pressed
+   (button groups) and aria-selected (role="tablist" pills — the chat
+   one-piece/whole-sleeve mode toggle, the Studio plan list|chat subview).
+   Tab pills only set aria-selected, and before this rule matched it too they
+   rendered with NO visible selected state at all. */
+.pill-group button[aria-pressed='true'],
+.pill-group button[aria-selected='true'] {
+  background: var(--bg-3); color: var(--text-0);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+/* Compact variant for dense toolbars: slightly taller than the text but
+   narrower than default pills, so segmented controls fit inspector rows. */
+.pill-group-sm button { height: 28px; padding: 0 8px; font-size: 12px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 8px; border-radius: 9999px;
+  background: var(--bg-2); border: 1px solid var(--border);
+  font-size: 11px; color: var(--text-1);
+  letter-spacing: 0.02em;
+}
+.chip-accent {
+  background: var(--accent-soft);
+  border-color: rgba(231, 86, 58, 0.4);
+  color: #f6a594;
+}
+/* Tappable chip (use with .chip: "chip chip-action"). Inherits .chip tokens;
+   on touch devices it grows to a finger-sized target instead of 24px. */
+.chip-action { height: 24px; }
+@media (pointer: coarse) {
+  .chip-action { height: 44px; padding: 0 14px; font-size: 12px; }
+}
+
+/* --- Coarse-pointer touch targets & dead affordances ----------------------
+   Touch needs ≥44px targets and has no hover. Dense desktop controls keep
+   their visual size — a transparent ::after overlay grows the HIT AREA to
+   44×44 instead of ballooning the UI. :where() keeps the position rule at
+   zero specificity so an explicit position utility on the same element
+   (e.g. an absolutely-positioned .btn) still wins. */
+@media (pointer: coarse) {
+  :where(.btn, .pill-group button, .tap-target) { position: relative; }
+  .btn::after,
+  .pill-group button::after,
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  /* Hover-revealed affordances (zoom cues, thumbnail remove buttons) never
+     fire on touch — force them visible. Pair with the existing hover/
+     group-hover classes so fine pointers keep the reveal-on-hover look. */
+  .touch-show {
+    display: flex;
+    opacity: 1;
+  }
+}
+/* Single-row chip strip that scrolls horizontally instead of wrapping —
+   filter bars and tag rows on narrow screens. Scrollbar hidden on purpose:
+   the clipped last chip is the affordance. */
+.chip-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+
+.hairline { border-bottom: 1px solid var(--border); }
+
+/* BottomSheet entrance. Re-runs on display:none → flex (keepMounted sheets)
+   as well as on mount, so every open slides up. Killed entirely under
+   prefers-reduced-motion. */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-enter { animation: sheet-up 220ms cubic-bezier(0.32, 0.72, 0, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter { animation: none; }
+}
+
+/* --- Feedback layer (Toaster / undo bar) -----------------------------------
+   Enter animation for toasts and the undo bar; the undo bar's time-remaining
+   strip drains linearly over its lifetime (duration set inline from
+   UNDO_DURATION_MS so CSS and the JS timer can't drift apart). */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.toast-enter { animation: toast-in 160ms ease-out; }
+@keyframes undo-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.undo-countdown {
+  transform-origin: left;
+  animation-name: undo-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No slide-in/slide-out motion; the countdown strip switches from a drain
+     animation to a static bar (the 8s window still exists — it's just not
+     animated). */
+  .toast-enter { animation: none; transition: none !important; }
+  .undo-countdown { animation: none; }
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.no-select { user-select: none; }
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 6px; border: 2px solid var(--bg-1); }
+*::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* App-shell selection guard. A long-press (or sloppy drag) on iOS Safari was
+   triggering NATIVE text/element selection of the UI — most visibly the whole
+   WebGL arm canvas turning selection-blue with a Copy/Look Up callout. This is
+   an app, not a document: nothing outside real text inputs should be
+   selectable, and the iOS press-and-hold callout must never appear. */
+html, body, #root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select, [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
